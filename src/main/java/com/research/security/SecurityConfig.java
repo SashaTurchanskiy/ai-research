@@ -25,6 +25,7 @@ public class SecurityConfig {
     private final RestAuthEntryPoint restAuthEntryPoint;
     private final RestAccessDeniedHandler restAccessDeniedHandler;
     private final RateLimitFilter rateLimitFilter;
+    private final JwtAuthFilter jwtAuthFilter;
 
     @Bean
     public PasswordEncoder passwordEncoder(){
@@ -50,7 +51,6 @@ public class SecurityConfig {
                         .accessDeniedHandler(restAccessDeniedHandler)
                 ).addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);//todo
-
 
         return http.build();
     }
