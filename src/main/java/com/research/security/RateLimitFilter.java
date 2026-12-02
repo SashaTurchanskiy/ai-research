@@ -109,7 +109,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
         String header = request.getHeader("Authorization");
 
-        if (header == null && header.startsWith("Bearer ")){
+        if (header != null && header.startsWith("Bearer ")){
 
             Optional<AuthPrincipal> principal = jwtService.parseToken(header.substring(7));
 
@@ -124,7 +124,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private String clientIp(HttpServletRequest request){
         String forwarded = request.getHeader("x-forwarded-for");
 
-        if (forwarded != null || !forwarded.isEmpty()){
+        if (forwarded != null && !forwarded.isEmpty()){
             return forwarded.split(",")[0].trim();
         }
 

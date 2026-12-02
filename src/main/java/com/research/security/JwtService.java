@@ -23,7 +23,7 @@ public class JwtService {
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
-    public String generateToken(UUID userId, String email,String role){
+    public String generateAccessToken(UUID userId, String email,String role){
         Instant now = Instant.now();
 
         return Jwts.builder()
