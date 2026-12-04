@@ -1,6 +1,7 @@
 package com.research.user;
 
 import com.research.common.ApiResponse;
+import com.research.security.CurrentUser;
 import com.research.user.dto.UserResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +20,7 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping("/me")
-    public ResponseEntity<ApiResponse<UserResponse>> getMe(@RequestParam UUID userId) throws Exception {
+    public ResponseEntity<ApiResponse<UserResponse>> getMe(@CurrentUser UUID userId) throws Exception {
 
         User user = userService.getUserById(userId);
         UserResponse response = UserResponse.from(user);
