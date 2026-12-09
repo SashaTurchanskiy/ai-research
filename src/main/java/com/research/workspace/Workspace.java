@@ -31,7 +31,7 @@ public class Workspace extends SoftDeletableEntity {
     @Column(nullable = false)
     private long bytesUsed = 0;
 
-    private static Workspace create(UUID ownerId,
+    public static Workspace create(UUID ownerId,
                                     String name,
                                     String description){
 
