@@ -1,9 +1,11 @@
 package com.research.workspace;
 
 import com.research.workspace.dto.CreateWorkspaceRequest;
+import com.research.workspace.dto.UpdateWorkspaceRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -28,4 +30,36 @@ public class WorkspaceService {
 
         return workspaceRepository.save(workspace);
     }
+
+    public List<Workspace> listForOwner(UUID ownerId){
+        return workspaceRepository.findAllByOwnerIdAndDeleteAtIsNullOrderByCreatedAtDesc(ownerId);
+    }
+
+    public Workspace get(UUID workspaceId, UUID ownerId) throws Exception {
+        return workspaceRepository.findByIdAndOwnerIdAndDeleteAtIsNull(workspaceId, ownerId)
+                .orElseThrow(()-> new Exception("Workspace not found or you do not have permission to access it."));
+    }
+
+    public Workspace update(UUID workspaceId, UUID ownerId, UpdateWorkspaceRequest request) throws Exception {
+
+        Workspace ws = get(workspaceId, ownerId);
+
+        if (request.name() != null && !request.name().equals(ws.getName())){
+            if (workspaceRepository.existsByOwnerAndName(ownerId, request.name())){
+                throw new Exception("Workspace with the same name already exists for this user.");
+            }
+            ws.setName(request.name());
+        }
+        if (request.description() != null){
+            ws.setDescription(request.description());
+        }
+        return workspaceRepository.save(ws);
+    }
+
+    public void delete(UUID workspaceId, UUID ownerId) throws Exception {
+        Workspace ws = get(workspaceId, ownerId);
+        ws.softDelete();
+        workspaceRepository.save(ws);
+    }
+
 }
