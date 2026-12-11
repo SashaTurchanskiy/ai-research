@@ -21,6 +21,16 @@ app:
   cors:
     allowed-origins: http://localhost:5173
 
+  storage:
+    endpoint: https://s3.eu-central-003.backblazeb2.com
+    region: eu-central-003
+    bucket: al3k-ai-research
+    key-prefix: al3k-research
+    key-id: 003e4588a20a5d90000000001
+    application-key: K003GghImSNXG0iH57RdT9jGy/FE1yw
+    path-style-access: true
+
+
 
 server:
   port: 5000

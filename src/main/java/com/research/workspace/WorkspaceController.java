@@ -20,7 +20,7 @@ public class WorkspaceController {
 
     private final WorkspaceService workspaceService;
 
-    @PatchMapping("/create")
+    @PostMapping("/create")
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<WorkspaceResponse> create(
             @CurrentUser UUID userId,
@@ -58,13 +58,13 @@ public class WorkspaceController {
     }
 
     @PatchMapping("/{wsId}")
-    @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<WorkspaceResponse> create(
+    @ResponseStatus(HttpStatus.OK)
+    public ApiResponse<WorkspaceResponse> update(
             @CurrentUser UUID userId,
             @Valid @RequestBody UpdateWorkspaceRequest request,
             @PathVariable UUID wsId
     ) throws Exception {
-        Workspace workspace = workspaceService.update(userId, wsId, request);
+        Workspace workspace = workspaceService.update(wsId, userId, request);
 
         return ApiResponse.ok(WorkspaceResponse.from(workspace));
     }

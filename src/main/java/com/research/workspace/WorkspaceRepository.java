@@ -20,7 +20,7 @@ public interface WorkspaceRepository extends JpaRepository<Workspace, UUID> {
     long countByOwnerIdAndDeleteAtIsNull(UUID ownerId);
 
     @Query("select (count(w)>0) from Workspace w "
-    + "where w.ownerId =: ownerId and "
+    + "where w.ownerId =:ownerId and "
     + "lower(w.name) = lower(:name) and"
     + " w.deleteAt is null")
     boolean existsByOwnerAndName(
