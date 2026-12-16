@@ -6,9 +6,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.GetObjectRequest;
-import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.model.*;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
+import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -16,6 +16,7 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor
@@ -71,16 +72,42 @@ public class B2StorageService implements StorageService{
 
     @Override
     public PresignedUrl presignGet(String key, Duration ttl) {
-        return null;
+        var presigned = s3Presigner.presignGetObject(
+                GetObjectPresignRequest.builder()
+                        .signatureDuration(ttl)
+                        .getObjectRequest(
+                                GetObjectRequest.builder()
+                                        .bucket(storageProperties.bucket())
+                                        .key(key)
+                                        .build()
+                        )
+                        .build()
+        );
+        return new PresignedUrl(presigned.url().toString(), Instant.now().plus(ttl));
     }
 
     @Override
     public void delete(String key) {
-
+        s3Client.deleteObject(
+                DeleteObjectRequest.builder()
+                        .bucket(storageProperties.bucket())
+                        .key(key)
+                        .build()
+        );
     }
 
     @Override
     public boolean exists(String key) {
-        return false;
+        try {
+            s3Client.headObject(
+                    HeadObjectRequest.builder()
+                            .bucket(storageProperties.bucket())
+                            .key(key)
+                            .build()
+            );
+            return true;
+        }catch (NoSuchKeyException e){
+            return false;
+        }
     }
 }
