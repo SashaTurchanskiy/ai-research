@@ -30,6 +30,12 @@ app:
     application-key: K003GghImSNXG0iH57RdT9jGy/FE1yw
     path-style-access: true
 
+  limits:
+    max-file-bytes: 26214400 #25mb
+    workspace-bytes: 524288000 #500mb
+    max-pdf-pages: 800
+
+
 
 
 server:
