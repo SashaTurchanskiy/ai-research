@@ -62,4 +62,17 @@ public class WorkspaceService {
         workspaceRepository.save(ws);
     }
 
+    public void adjustCounters(UUID workspaceId, int docDelta, long bytesDelta) throws Exception {
+        Workspace ws = workspaceRepository.findById(
+                workspaceId
+        ).orElseThrow(
+                ()-> new Exception("workspace not exist")
+        );
+
+        ws.setDocCount(Math.max(0, ws.getDocCount() + docDelta));
+        ws.setBytesUsed(Math.max(0, ws.getBytesUsed() + bytesDelta));
+
+        workspaceRepository.save(ws);
+    }
+
 }

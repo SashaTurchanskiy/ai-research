@@ -58,6 +58,8 @@ public class Document extends SoftDeletableEntity {
 
     private String errorCode;
 
+    private String errorMessage;
+
     public static Document create(
             Workspace workspace,
             UUID uploadedBy, String displayName,
@@ -83,7 +85,12 @@ public class Document extends SoftDeletableEntity {
         document.setStorageKey(storageKey);
 
         return document;
+    }
 
+    public void markFailed(String code, String message){
+        this.status = DocumentStatus.FAILED;
+        this.errorCode = code;
+        this.errorMessage = message;
     }
 
 }
