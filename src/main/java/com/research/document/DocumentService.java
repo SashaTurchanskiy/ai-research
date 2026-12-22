@@ -1,12 +1,15 @@
 package com.research.document;
 
 import com.research.config.StorageProperties;
+import com.research.document.dto.DocumentContentResponse;
 import com.research.document.storage.B2StorageService;
 import com.research.document.storage.StorageKeyFactory;
 import com.research.document.storage.StorageService;
 import com.research.workspace.Workspace;
 import com.research.workspace.WorkspaceService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -104,6 +107,96 @@ public class DocumentService {
         //todo: document ingetion
         return doc;
 
+    }
+
+    public Document get(UUID documentId, UUID ownerId) throws Exception {
+        return documentRepository.findByIdAndWorkspace_OwnerIdAndDeleteAtIsNull(
+                documentId, ownerId
+        ).orElseThrow(
+                ()-> new Exception("Document not found")
+        );
+    }
+
+    public Page<Document> search(UUID workspaceId,
+                                 UUID ownerId,
+                                 DocumentStatus status,
+                                 SourceType sourceType,
+                                 String q, Pageable pageable) throws Exception {
+
+        workspaceService.get(workspaceId, ownerId);
+        String normalizedQ = q == null ? "" : q;
+        return documentRepository.search(
+                workspaceId,
+                status,
+                sourceType,
+                normalizedQ,
+                pageable
+        );
+    }
+
+    public DocumentContentResponse getContent(
+            UUID documentId,
+            UUID ownerId,
+            int offset,
+            int limit
+    ) throws Exception {
+
+        Document doc = get(documentId, ownerId);
+        if (doc.getStatus() != DocumentStatus.READY
+        || doc.getExtractedkey() == null){
+            throw new Exception("This document hasn`t finished processing yet");
+        }
+
+        String full = b2StorageService.getAsString(doc.getExtractedkey());
+
+        int from = Math.clamp(offset, 0, full.length());
+        int to = Math.min(from+Math.max(limit, 0), full.length());
+
+        String content = full.substring(from, to);
+
+        return new DocumentContentResponse(
+                content, from, to-from, full.length()
+        );
+    }
+
+    public Document retry(
+            UUID documentId,
+            UUID ownerId
+    ) throws Exception {
+
+        Document doc = get(documentId, ownerId);
+
+        if (doc.getStatus() != DocumentStatus.FAILED){
+            throw new Exception("Only a failed document can be retry");
+        }
+
+        doc.setStatus(DocumentStatus.UPLOADED);
+        doc.setErrorCode(null);
+        doc.setErrorMessage(null);
+
+        documentRepository.save(doc);
+        //todo: ingetion step
+
+        return doc;
+    }
+
+    public void delete(
+            UUID documentId,
+            UUID ownerId
+    ) throws Exception {
+
+        Document doc = get(documentId, ownerId);
+        doc.softDelete();
+        documentRepository.save(doc);
+
+        //todo: delete chat related to this docs
+        //todo: delete document chunk
+        workspaceService.adjustCounters(
+                doc.getWorkspace().getId(),
+                -1,
+                - doc.getSizeBytes()
+        );
+        //todo delete vectors
     }
 
     private void assertWithinQuota(Workspace workspace,
