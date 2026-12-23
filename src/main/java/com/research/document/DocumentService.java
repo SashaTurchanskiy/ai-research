@@ -2,6 +2,7 @@ package com.research.document;
 
 import com.research.config.StorageProperties;
 import com.research.document.dto.DocumentContentResponse;
+import com.research.document.dto.DocumentResponse;
 import com.research.document.storage.B2StorageService;
 import com.research.document.storage.StorageKeyFactory;
 import com.research.document.storage.StorageService;
@@ -118,10 +119,10 @@ public class DocumentService {
     }
 
     public Page<Document> search(UUID workspaceId,
-                                 UUID ownerId,
-                                 DocumentStatus status,
-                                 SourceType sourceType,
-                                 String q, Pageable pageable) throws Exception {
+                                         UUID ownerId,
+                                         DocumentStatus status,
+                                         SourceType sourceType,
+                                         String q, Pageable pageable) throws Exception {
 
         workspaceService.get(workspaceId, ownerId);
         String normalizedQ = q == null ? "" : q;
