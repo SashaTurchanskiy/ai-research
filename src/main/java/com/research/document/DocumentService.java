@@ -4,6 +4,7 @@ import com.research.config.StorageProperties;
 import com.research.document.dto.DocumentContentResponse;
 import com.research.document.dto.DocumentResponse;
 import com.research.document.storage.B2StorageService;
+import com.research.document.storage.PresignedUrl;
 import com.research.document.storage.StorageKeyFactory;
 import com.research.document.storage.StorageService;
 import com.research.workspace.Workspace;
@@ -16,11 +17,14 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.time.Duration;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class DocumentService {
+
+    private static final Duration DOWNLOAD_TTL = Duration.ofMinutes(10);
 
     private final WorkspaceService workspaceService;
     private final DocumentValidator documentValidator;
@@ -133,6 +137,14 @@ public class DocumentService {
                 normalizedQ,
                 pageable
         );
+    }
+
+    public PresignedUrl presignDownload(
+            UUID documentId,
+            UUID userId
+    ) throws Exception {
+        Document doc = get(documentId, userId);
+        return b2StorageService.presignGet(doc.getStorageKey(), DOWNLOAD_TTL);
     }
 
     public DocumentContentResponse getContent(

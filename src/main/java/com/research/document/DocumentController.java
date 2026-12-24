@@ -1,8 +1,10 @@
 package com.research.document;
 
 import com.research.common.ApiResponse;
+import com.research.document.dto.DocumentContentResponse;
 import com.research.document.dto.DocumentResponse;
 import com.research.document.dto.PageResponse;
+import com.research.document.storage.PresignedUrl;
 import com.research.security.CurrentUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -52,5 +54,50 @@ public class DocumentController {
         return ApiResponse.ok(
                 PageResponse.of(page)
         );
+    }
+
+    @GetMapping("/worspace/documents/{docId}")
+    public ApiResponse<DocumentResponse> get(
+            @CurrentUser UUID userId,
+            @PathVariable UUID docId
+    ) throws Exception {
+
+        Document doc = documentService.get(userId, docId);
+        return ApiResponse.ok(
+                DocumentResponse.from(doc)
+        );
+    }
+
+    @GetMapping("/worspace/documents/{docId}/download")
+    public ApiResponse<PresignedUrl> download(
+            @CurrentUser UUID userId,
+            @PathVariable UUID docId
+    ) throws Exception {
+
+        PresignedUrl doc = documentService.presignDownload(userId, docId);
+        return ApiResponse.ok(doc);
+    }
+
+    @GetMapping("/api/documents/{docId}/content")
+    public ApiResponse<DocumentContentResponse> content(
+            @CurrentUser UUID userId, @PathVariable UUID docId,
+            @RequestParam(defaultValue = "0") int offset,
+            @RequestParam(defaultValue = "20000") int limit) throws Exception {
+        return ApiResponse.ok(documentService.getContent(docId, userId, offset, limit));
+    }
+
+    @PostMapping("/api/documents/{docId}/retry")
+    public ApiResponse<DocumentResponse> retry(
+            @CurrentUser UUID userId, @PathVariable UUID docId) throws Exception {
+        return ApiResponse.ok(DocumentResponse.from(documentService.retry(userId, docId)));
+    }
+
+    @DeleteMapping("/api/documents/{docId}")
+    public ApiResponse<Void> delete(
+            @CurrentUser UUID userId,
+            @PathVariable UUID docId) throws Exception {
+
+        documentService.delete(userId, docId);
+        return ApiResponse.ok(null);
     }
 }
