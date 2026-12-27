@@ -21,7 +21,7 @@ public class DocumentController {
 
     private final DocumentService documentService;
 
-    @PostMapping("/worspace/{workspaceId}/document")
+    @PostMapping("/workspace/{workspaceId}/document")
     public ApiResponse<DocumentResponse> upload(
             @CurrentUser UUID userId,
             @PathVariable UUID workspaceId,
@@ -37,7 +37,7 @@ public class DocumentController {
         );
     }
 
-    @GetMapping("/worspace/{workspaceId}/document")
+    @GetMapping("/workspace/{workspaceId}/document")
     public ApiResponse<PageResponse<DocumentResponse>> list(
             @CurrentUser UUID userId,
             @PathVariable UUID workspaceId,
@@ -56,7 +56,7 @@ public class DocumentController {
         );
     }
 
-    @GetMapping("/worspace/documents/{docId}")
+    @GetMapping("/workspace/documents/{docId}")
     public ApiResponse<DocumentResponse> get(
             @CurrentUser UUID userId,
             @PathVariable UUID docId
@@ -68,7 +68,7 @@ public class DocumentController {
         );
     }
 
-    @GetMapping("/worspace/documents/{docId}/download")
+    @GetMapping("/workspace/documents/{docId}/download")
     public ApiResponse<PresignedUrl> download(
             @CurrentUser UUID userId,
             @PathVariable UUID docId

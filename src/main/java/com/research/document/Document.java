@@ -49,7 +49,7 @@ public class Document extends SoftDeletableEntity {
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    private DocumentStatus status;
+    private DocumentStatus status = DocumentStatus.PENDING;
 
 
     private Integer pageCount;
