@@ -18,7 +18,7 @@ spring:
             time_zone: UTC
   ai:
     openai:
-        api-key: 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
+        api-key: ${OPENAI_API_KEY}
     chat:
       options:
         model: gpt-4o-mini
