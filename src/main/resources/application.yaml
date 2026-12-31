@@ -18,18 +18,21 @@ spring:
             time_zone: UTC
   ai:
     openai:
-        api-key: ${OPENAI_API_KEY}
-    chat:
-      options:
-        model: gpt-4o-mini
-        temperature: 0.1
+      api-key: ${OPENAI_API_KEY}
+      chat:
+        options:
+          model: gpt-4o-mini
+          temperature: 0.1
       embedding:
-        model: text-embedding-3-small
-      vectorstore:
-        pgvector:
-          dimensons: 1536
-          index-type: hnsw
-          distance-type: cosine-distance
+        options:
+          model: text-embedding-3-small
+
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        dimensions: 1536
+        index-type: hnsw
+        distance-type: cosine-distance
 
 
 
@@ -50,6 +53,9 @@ app:
     max-file-bytes: 26214400 #25mb
     workspace-bytes: 524288000 #500mb
     max-pdf-pages: 800
+
+  embedding:
+    batch-size: 64
 
 
 
